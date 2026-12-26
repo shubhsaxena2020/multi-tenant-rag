@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Python and uv
-        uses: oven-sh/setup-uv@v2
+        uses: astral-sh/setup-uv@v6
 
       - name: Install dependencies
         run: |
