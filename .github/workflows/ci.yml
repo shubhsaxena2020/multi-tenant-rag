@@ -14,18 +14,17 @@ jobs:
     timeout-minutes: 60
     env:
       PYTHONPATH: "${{ github.workspace }}:${PYTHONPATH}"
+      UV_PYTHON: "3.11"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Python and uv
         uses: oven-sh/setup-uv@v2
-        with:
-          version: "3.11"
 
       - name: Install dependencies
         run: |
-          pip install pytest pytest-timeout ruff
+          uv sync --locked --extra test
 
       - name: Run fast unit-test subset
         run: |
@@ -40,11 +39,11 @@ jobs:
       - name: Report coverage
         run: |
           .venv/bin/pytest tests/ --cov=app --cov-report=json
-          python -c "
-import json
-with open("coverage.json") as f:
-    data = json.load(f)
-total = data["totals"]["percent_covered"]
-print(f"Total coverage: {total}%")
-assert total >= 80, f"Coverage {total}% < 80% threshold"
-"
+          .venv/bin/python - <<'EOF'
+          import json
+          with open("coverage.json") as f:
+              data = json.load(f)
+          total = data["totals"]["percent_covered"]
+          print(f"Total coverage: {total}%")
+          assert total >= 80, f"Coverage {total}% < 80% threshold"
+          EOF
